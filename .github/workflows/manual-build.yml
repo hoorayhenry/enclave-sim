@@ -1,0 +1,32 @@
+name: Manual build
+run-name: "Manual build: ${{ inputs.service }} (${{ inputs.action }})"
+on:
+  workflow_dispatch:
+    inputs:
+      service:
+        description: Service
+        required: true
+        type: choice
+        options: [api, web, worker]
+      action:
+        description: Action to perform
+        required: true
+        type: choice
+        default: build-and-push
+        options: [build-and-push, build-only]
+jobs:
+  build:
+    if: inputs.action == 'build-and-push'
+    uses: ./.github/workflows/build-image.yml
+    with:
+      service: ${{ inputs.service }}
+      tag: ${{ github.sha }}
+    permissions:
+      contents: read
+      packages: write
+  check:
+    if: inputs.action == 'build-only'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build services/${{ inputs.service }}

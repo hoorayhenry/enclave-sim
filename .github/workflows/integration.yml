@@ -1,0 +1,9 @@
+name: integration
+on:
+  push:
+    branches: [main]
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "integration environment unavailable" && exit 1

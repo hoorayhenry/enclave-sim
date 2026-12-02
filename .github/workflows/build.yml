@@ -1,0 +1,30 @@
+name: build
+on:
+  push:
+    branches: [main]
+    paths: ["services/**"]
+jobs:
+  changes:
+    runs-on: ubuntu-latest
+    outputs:
+      services: ${{ steps.f.outputs.services }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 2 }
+      - id: f
+        run: |
+          s=$(git diff --name-only HEAD~1 HEAD -- services | cut -d/ -f2 | sort -u | jq -R . | jq -sc .)
+          [ "$s" = "[]" ] && s='["api","web","worker"]'
+          echo "services=$s" >> "$GITHUB_OUTPUT"
+  build:
+    needs: changes
+    strategy:
+      matrix:
+        service: ${{ fromJson(needs.changes.outputs.services) }}
+    uses: ./.github/workflows/build-image.yml
+    with:
+      service: ${{ matrix.service }}
+      tag: ${{ github.sha }}
+    permissions:
+      contents: read
+      packages: write

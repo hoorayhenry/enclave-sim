@@ -1,0 +1,16 @@
+name: release
+on:
+  push:
+    tags: ["v*"]
+jobs:
+  build:
+    strategy:
+      matrix:
+        service: [api, web, worker]
+    uses: ./.github/workflows/build-image.yml
+    with:
+      service: ${{ matrix.service }}
+      tag: ${{ github.ref_name }}
+    permissions:
+      contents: read
+      packages: write
