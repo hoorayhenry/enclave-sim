@@ -3,6 +3,7 @@ on:
   push:
     branches: [main]
     paths: ["services/**"]
+  workflow_dispatch:
 jobs:
   changes:
     runs-on: ubuntu-latest
